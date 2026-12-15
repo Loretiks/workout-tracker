@@ -34,7 +34,8 @@ public final class WorkoutReader {
         }
       }
     }
-    LOG.info("Прочитано " + workouts.size() + " записей из " + file + ", пропущено " + errors.size());
+    LOG.info(
+        "Прочитано " + workouts.size() + " записей из " + file + ", пропущено " + errors.size());
     return new ReadResult(workouts, errors);
   }
 }

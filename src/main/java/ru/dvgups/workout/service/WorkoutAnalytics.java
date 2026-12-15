@@ -30,7 +30,8 @@ public final class WorkoutAnalytics {
   public static List<ExerciseStats> analyzeSequential(List<Workout> workouts, Period period) {
     List<ExerciseStats> result = new ArrayList<>();
     groupByExercise(workouts)
-        .forEach((exercise, list) -> result.add(new ExerciseAnalyzer(exercise, list, period).call()));
+        .forEach(
+            (exercise, list) -> result.add(new ExerciseAnalyzer(exercise, list, period).call()));
     return result;
   }
 

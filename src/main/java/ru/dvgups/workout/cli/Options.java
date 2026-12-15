@@ -5,13 +5,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 public record Options(
-    Path input,
-    Path output,
-    LocalDate from,
-    LocalDate to,
-    String exercise,
-    int top,
-    int threads) {
+    Path input, Path output, LocalDate from, LocalDate to, String exercise, int top, int threads) {
 
   public static final String USAGE =
       "Параметры: --input <файл> --output <файл> --from <гггг-мм-дд> --to <гггг-мм-дд>"
@@ -48,7 +42,8 @@ public record Options(
     try {
       return LocalDate.parse(value);
     } catch (DateTimeParseException e) {
-      throw new IllegalArgumentException("неверная дата «" + value + "», нужен формат гггг-мм-дд", e);
+      throw new IllegalArgumentException(
+          "неверная дата «" + value + "», нужен формат гггг-мм-дд", e);
     }
   }
 

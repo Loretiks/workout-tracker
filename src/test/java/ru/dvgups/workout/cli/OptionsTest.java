@@ -14,8 +14,20 @@ class OptionsTest {
     Options o =
         Options.parse(
             new String[] {
-              "--input", "a.csv", "--from", "2026-10-01", "--to", "2026-10-31",
-              "--exercise", "Приседания", "--top", "5", "--threads", "2", "--output", "r.txt"
+              "--input",
+              "a.csv",
+              "--from",
+              "2026-10-01",
+              "--to",
+              "2026-10-31",
+              "--exercise",
+              "Приседания",
+              "--top",
+              "5",
+              "--threads",
+              "2",
+              "--output",
+              "r.txt"
             });
     assertEquals(Path.of("a.csv"), o.input());
     assertEquals(LocalDate.of(2026, 10, 1), o.from());

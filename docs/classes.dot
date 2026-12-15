@@ -1,0 +1,106 @@
+digraph classes {
+  graph [rankdir=TB, fontname="Arial", fontsize=18, nodesep=0.2, ranksep=0.4, compound=true, newrank=true];
+  node [shape=plaintext, fontname="Arial", fontsize=18];
+  edge [fontname="Arial", fontsize=15, color="#444444"];
+
+  subgraph cluster_root { label="ru.dvgups.workout"; style=rounded; color="#999999";
+    App [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>App</b></td></tr><hr/>
+      <tr><td align="left">+ main(String[])</td></tr>
+      <tr><td align="left">~ run(Options)</td></tr>
+      <tr><td align="left">~ resolvePeriod(...): Period</td></tr></table>>];
+  }
+  subgraph cluster_cli { label="cli"; style=rounded; color="#999999";
+    Options [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff8e6">
+      <tr><td>«record»<br/><b>Options</b></td></tr><hr/>
+      <tr><td align="left">input, output: Path<br/>from, to: LocalDate<br/>exercise: String<br/>top, threads: int</td></tr><hr/>
+      <tr><td align="left">+ parse(String[]): Options</td></tr></table>>];
+  }
+  subgraph cluster_io { label="io"; style=rounded; color="#999999";
+    WorkoutReader [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>WorkoutReader</b></td></tr><hr/>
+      <tr><td align="left">+ read(Path): ReadResult</td></tr></table>>];
+    WorkoutParser [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>WorkoutParser</b></td></tr><hr/>
+      <tr><td align="left">+ parse(String, int): Workout</td></tr>
+      <tr><td align="left">+ isSkippable(String): boolean</td></tr></table>>];
+    ReadResult [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff8e6">
+      <tr><td>«record»<br/><b>ReadResult</b></td></tr><hr/>
+      <tr><td align="left">workouts: List&lt;Workout&gt;<br/>errors: List&lt;…Exception&gt;</td></tr></table>>];
+    WorkoutFormatException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fdeeee">
+      <tr><td><b>WorkoutFormatException</b></td></tr><hr/>
+      <tr><td align="left">lineNumber: int</td></tr></table>>];
+  }
+  subgraph cluster_service { label="service"; style=rounded; color="#999999";
+    WorkoutAnalytics [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>WorkoutAnalytics</b></td></tr><hr/>
+      <tr><td align="left">+ groupByExercise(List): Map</td></tr>
+      <tr><td align="left">+ analyzeParallel(...): List</td></tr>
+      <tr><td align="left">+ analyzeSequential(...): List</td></tr>
+      <tr><td align="left">+ totalPeriodVolume(List): double</td></tr>
+      <tr><td align="left">+ topByPeriodVolume(...): List</td></tr></table>>];
+    ExerciseAnalyzer [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>ExerciseAnalyzer</b></td></tr><hr/>
+      <tr><td align="left">- exercise: String<br/>- workouts: List&lt;Workout&gt;<br/>- period: Period</td></tr><hr/>
+      <tr><td align="left">+ call(): ExerciseStats</td></tr></table>>];
+  }
+  subgraph cluster_model { label="model"; style=rounded; color="#999999";
+    Workout [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff8e6">
+      <tr><td>«record»<br/><b>Workout</b></td></tr><hr/>
+      <tr><td align="left">date: LocalDate<br/>exercise: String<br/>sets, reps: int<br/>weight: double</td></tr><hr/>
+      <tr><td align="left">+ volume(): double</td></tr></table>>];
+    Period [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff8e6">
+      <tr><td>«record»<br/><b>Period</b></td></tr><hr/>
+      <tr><td align="left">from, to: LocalDate</td></tr><hr/>
+      <tr><td align="left">+ contains(LocalDate): boolean</td></tr></table>>];
+    ExerciseStats [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff8e6">
+      <tr><td>«record»<br/><b>ExerciseStats</b></td></tr><hr/>
+      <tr><td align="left">exercise: String<br/>sessions: int<br/>totalVolume: double<br/>periodVolume: double<br/>maxWeight: double<br/>maxWeightDate: LocalDate<br/>progress: NavigableMap</td></tr></table>>];
+  }
+  subgraph cluster_report { label="report"; style=rounded; color="#999999";
+    ReportBuilder [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>ReportBuilder</b></td></tr><hr/>
+      <tr><td align="left">+ build(ReportData): String</td></tr></table>>];
+    ReportData [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff8e6">
+      <tr><td>«record»<br/><b>ReportData</b></td></tr><hr/>
+      <tr><td align="left">input, records, skipped,<br/>period, threads, verified,<br/>stats, exercise, top</td></tr></table>>];
+    ReportWriter [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f6fb">
+      <tr><td><b>ReportWriter</b></td></tr><hr/>
+      <tr><td align="left">+ write(Path, String)</td></tr></table>>];
+  }
+  Callable [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#eeeeee">
+      <tr><td>«interface»<br/><b>Callable&lt;ExerciseStats&gt;</b></td></tr></table>>];
+  Exception [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#eeeeee">
+      <tr><td><b>Exception</b></td></tr></table>>];
+
+  App -> Options [style=dashed, label="parse", constraint=false];
+  App -> WorkoutReader [style=dashed];
+  App -> WorkoutAnalytics [style=dashed];
+  App -> ReportBuilder [style=dashed, constraint=false];
+  App -> ReportWriter [style=dashed, constraint=false];
+  WorkoutReader -> WorkoutParser [style=dashed];
+  WorkoutReader -> ReadResult [style=dashed, label="создаёт"];
+  WorkoutParser -> Workout [style=dashed, label="создаёт"];
+  WorkoutParser -> WorkoutFormatException [style=dashed, label="бросает"];
+  WorkoutFormatException -> Exception [arrowhead=empty];
+  WorkoutAnalytics -> ExerciseAnalyzer [style=dashed, label="создаёт по\nодному на\nупражнение"];
+  ExerciseAnalyzer -> Callable [style=dashed, arrowhead=empty];
+  ExerciseAnalyzer -> ExerciseStats [style=dashed, label="возвращает"];
+  ExerciseAnalyzer -> Workout [arrowhead=vee];
+  ExerciseAnalyzer -> Period [arrowhead=vee];
+  ReportBuilder -> ReportData [style=dashed];
+  ReportData -> ExerciseStats [arrowhead=vee, constraint=false];
+
+  { rank=same; App; Options; }
+  { rank=same; WorkoutReader; WorkoutAnalytics; }
+  { rank=same; WorkoutParser; ExerciseAnalyzer; }
+  { rank=same; ReadResult; WorkoutFormatException; Callable; }
+  { rank=same; Workout; Period; ExerciseStats; }
+  { rank=same; ReportBuilder; ReportData; ReportWriter; }
+  Options -> WorkoutAnalytics [style=invis];
+  ReadResult -> Workout [style=invis];
+  Callable -> ExerciseStats [style=invis];
+  Exception -> Period [style=invis];
+  Workout -> ReportBuilder [style=invis];
+  ExerciseStats -> ReportData [style=invis];
+}

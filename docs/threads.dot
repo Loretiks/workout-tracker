@@ -1,0 +1,27 @@
+digraph threads {
+  graph [rankdir=TB, fontname="Arial", fontsize=15, nodesep=0.25, ranksep=0.35, newrank=true];
+  node [fontname="Arial", fontsize=14, shape=box, style="rounded,filled", fillcolor="#f3f6fb"];
+  edge [fontname="Arial", fontsize=12, color="#444444"];
+  subgraph cluster_main1 { label="Поток main"; style=rounded; color="#4472c4";
+    read [label="Чтение файла: WorkoutReader.read()"];
+    group [label="Группировка по упражнениям: groupByExercise()"];
+    tasks [label="Задача ExerciseAnalyzer (Callable) на каждое упражнение"];
+    invoke [label="pool.invokeAll(tasks): ожидание всех задач", fillcolor="#fff8e6"];
+  }
+  subgraph cluster_pool { label="ExecutorService (newFixedThreadPool(N))"; style=rounded; color="#70ad47";
+    w1 [label="поток 1", fillcolor="#eaf4e4"];
+    w2 [label="поток 2", fillcolor="#eaf4e4"];
+    w3 [label="…", fillcolor="#eaf4e4"];
+    wn [label="поток N", fillcolor="#eaf4e4"];
+  }
+  subgraph cluster_main2 { label="Поток main"; style=rounded; color="#4472c4";
+    merge [label="future.get(): сбор List<ExerciseStats>"];
+    check [label="Сверка с analyzeSequential()"];
+    total [label="Тоннаж, топ-N, прогресс → отчёт в консоль и файл"];
+  }
+  { rank=same; w1; w2; w3; wn; }
+  read -> group -> tasks -> invoke;
+  invoke -> w1; invoke -> w2; invoke -> w3 [style=dotted]; invoke -> wn;
+  w1 -> merge [label="Future"]; w2 -> merge; w3 -> merge [style=dotted]; wn -> merge;
+  merge -> check -> total;
+}

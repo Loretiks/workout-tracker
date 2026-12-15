@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="WorkoutTracker сентябрь" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="ru.dvgups.workout.App" />
+    <module name="workout-tracker" />
+    <option name="PROGRAM_PARAMETERS" value="--from 2026-09-01 --to 2026-09-30 --exercise &quot;Приседания&quot; --top 5 --threads 2 --output out/september.txt" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
